@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cost &amp; Emissions Reduction Graph — Hudson Bay Lowlands</title>
+<style>
+
+  @import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap');
+  :root {
+    --font-stack: 'Avenir Next World', 'Avenir Next', 'Avenir', 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-stack);
+    background: #ffffff;
+    color: #111111;
+    padding: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .card {
+    max-width: 1120px;
+    margin: 0 auto;
+    border: 1px solid #d8d9d8;
+    border-radius: 10px;
+    background: #ffffff;
+    padding: 16px 18px 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+  }
+  .kpi-header {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 14px;
+    margin-bottom: 14px;
+    font-size: 11.5px;
+  }
+  @media (max-width: 820px) {
+    .kpi-header { grid-template-columns: 1fr; }
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 76px 86px;
+    align-items: center;
+    gap: 8px;
+  }
+  .kpi-row .lbl { color: #222222; font-weight: 500; }
+  .kpi-row .pill {
+    font-weight: 700;
+    padding: 4px 8px;
+    width: 100%;
+    text-align: center;
+    border-radius: 4px;
+    color: #111111;
+  }
+  .kpi-row .unit { color: #444444; font-size: 11px; }
+  .pill-blue { background: #ddebf7; }
+  .pill-peach { background: #fbe3d5; }
+  .region-badge {
+    background: #e7e6e6;
+    font-weight: 700;
+    text-align: center;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #111111;
+  }
+  .sub-badge {
+    font-size: 11px;
+    color: #555555;
+    text-align: center;
+    margin-top: 2px;
+  }
+  .chart-layout {
+    display: grid;
+    grid-template-columns: 175px 1fr 120px;
+    gap: 8px;
+    align-items: center;
+    border: 1px solid #e7e6e6;
+    border-radius: 8px;
+    padding: 12px 12px 10px;
+    background: #ffffff;
+  }
+  @media (max-width: 860px) {
+    .chart-layout { grid-template-columns: 1fr; }
+  }
+  .legend-col {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 11px;
+  }
+  .leg-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+    user-select: none;
+    transition: opacity 0.15s ease, background 0.15s ease;
+  }
+  .leg-item:hover { background: #f9efe6; }
+  .leg-item.off { opacity: 0.35; }
+  .leg-line {
+    width: 22px;
+    height: 3px;
+    border-radius: 2px;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .leg-line.dashed {
+    background: none !important;
+    border-top: 2.5px dashed;
+    height: 0;
+  }
+  .leg-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    position: absolute;
+    left: 8px;
+    top: -1.5px;
+  }
+  .leg-rect {
+    width: 16px;
+    height: 11px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .svg-wrap {
+    width: 100%;
+    overflow: hidden;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    font-family: var(--font-stack);
+  }
+  .tooltip {
+    position: fixed;
+    pointer-events: none;
+    background: rgba(17,17,17,0.94);
+    color: #ffffff;
+    padding: 8px 11px;
+    border-radius: 7px;
+    font-size: 11px;
+    line-height: 1.45;
+    z-index: 99;
+    display: none;
+    min-width: 210px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+  }
+  .tip-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .tip-sw {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 5px;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="kpi-header">
+    <div>
+      <div class="kpi-row" style="margin-bottom:5px;">
+        <span class="lbl">Target emissions reduction:</span>
+        <span class="pill pill-blue">0.0163</span>
+        <span class="unit">GtCO2e/year</span>
+      </div>
+      <div class="kpi-row">
+        <span class="lbl">Annual emissions reduction:</span>
+        <span class="pill pill-blue">0.0080</span>
+        <span class="unit">GtCO2e/year</span>
+      </div>
+    </div>
+    <div>
+      <div class="kpi-row" style="margin-bottom:5px;">
+        <span class="lbl">Target cost:</span>
+        <span class="pill pill-peach">1.0480</span>
+        <span class="unit">Billion USD</span>
+      </div>
+      <div class="kpi-row">
+        <span class="lbl">Average annual cost:</span>
+        <span class="pill pill-peach">0.6154</span>
+        <span class="unit">Billion USD</span>
+      </div>
+    </div>
+    <div>
+      <div class="region-badge">Northern Ontario (Canada) — Hudson Bay Lowlands</div>
+      <div class="kpi-row" style="margin-top:6px;">
+        <span class="lbl">Cost per tonne of CO2 mitigated:</span>
+        <span class="pill pill-peach">77.11</span>
+        <span class="unit">USD/sq km/Year</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-layout">
+    <div class="legend-col" id="leftLegend"></div>
+    <div class="svg-wrap">
+      <svg id="chartSvg" viewBox="0 0 740 360" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+    <div class="legend-col" id="rightLegend"></div>
+  </div>
+</div>
+<div class="tooltip" id="tip"></div>
+
+<script>
+const CFG = {"years": [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042, 2043, 2044, 2045, 2046, 2047, 2048, 2049, 2050], "costMax": 1.8, "costTicks": [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8], "erMax": 0.018, "erTicks": [0.0, 0.002, 0.004, 0.006, 0.008, 0.01, 0.012, 0.014, 0.016, 0.018], "targetCost": 1.048, "targetEr": 0.0163, "series": {"ocean": [0.00169, 0.00169, 0.00169, 0.00169, 0.00169, 0.00169, 0.00169, 0.00845, 0.00845, 0.00845, 0.00845, 0.00845, 0.00845, 0.00845, 0.00845, 0.00845, 0.00845, 0.00845, 0.00845, 0.00845, 0.00845, 0.00845, 0.00845, 0.00845, 0.00845], "freshWater": [0.007566, 0.007566, 0.007566, 0.007566, 0.007566, 0.007566, 0.007566, 0.007566, 0.007566, 0.1895268, 0.1844828, 0.1844828, 0.1844828, 0.1844828, 0.1844828, 0.1844828, 0.1844828, 1.457864, 1.457864, 1.457864, 1.457864, 1.457864, 1.457864, 1.457864, 1.457864], "barren": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "forest": [0.080686, 0.080686, 0.080686, 0.080686, 0.080686, 0.080686, 0.080686, 0.080686, 0.080686, 0.080686, 0.121029, 0.121029, 0.121029, 0.121029, 0.121029, 0.121029, 0.121029, 0.121029, 0.121029, 0.121029, 0.121029, 0.121029, 0.121029, 0.121029, 0.121029], "agriculture": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "settlements": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "transport": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "industry": [0.0, 0.0, 0.0, 0.0, 3.3e-05, 3.3e-05, 3.3e-05, 3.3e-05, 3.3e-05, 3.3e-05, 3.3e-05, 3.3e-05, 3.3e-05, 3.3e-05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "energy": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "annualCost": [0.089942, 0.089942, 0.089942, 0.089942, 0.089975, 0.089975, 0.089975, 0.096735, 0.096735, 0.278696, 0.313995, 0.313995, 0.313995, 0.313995, 0.313962, 0.313962, 0.313962, 1.587343, 1.587343, 1.587343, 1.587343, 1.587343, 1.587343, 1.587343, 1.587343], "annualEr": [0.005971, 0.005971, 0.005971, 0.005971, 0.005972, 0.005972, 0.005972, 0.005972, 0.005972, 0.009607, 0.009607, 0.009607, 0.009607, 0.009607, 0.009607, 0.009607, 0.009607, 0.009607, 0.009607, 0.009607, 0.009607, 0.009607, 0.009607, 0.009607, 0.009607]}};
+const hidden = new Set();
+
+const LEFT_LEGEND = [
+  { key: 'targetCost', label: 'Target cost', color: '#843b0b', kind: 'dashed' },
+  { key: 'annualCost', label: 'Annual cost', color: '#843b0b', kind: 'solid' },
+  { key: 'ocean', label: 'Ocean', color: '#9fe9ec', kind: 'lineDot' },
+  { key: 'freshWater', label: 'Fresh water', color: '#7ebdd7', kind: 'lineDot' },
+  { key: 'barren', label: 'Barren', color: '#d0cece', kind: 'lineDot' },
+  { key: 'forest', label: 'Forest and grasslands', color: '#90ce9f', kind: 'lineDot' },
+  { key: 'agriculture', label: 'Agriculture', color: '#ecdf9e', kind: 'lineDot' },
+  { key: 'settlements', label: 'Settlements', color: '#f07871', kind: 'lineDot' },
+  { key: 'transport', label: 'Transport', color: '#718383', kind: 'lineDot' },
+  { key: 'industry', label: 'Industry', color: '#b789ce', kind: 'lineDot' },
+  { key: 'energy', label: 'Energy', color: '#d2619b', kind: 'lineDot' },
+];
+
+const RIGHT_LEGEND = [
+  { key: 'targetEr', label: 'Target emissions reduction', color: '#4471c4', kind: 'dashed' },
+  { key: 'annualEr', label: 'Annual emissions reduction', color: '#bcd6ed', border: '#4471c4', kind: 'rect' },
+];
+
+function buildLegend(elId, items) {
+  const el = document.getElementById(elId);
+  el.innerHTML = '';
+  for (const it of items) {
+    const div = document.createElement('div');
+    div.className = 'leg-item' + (hidden.has(it.key) ? ' off' : '');
+    let sw = '';
+    if (it.kind === 'dashed') {
+      sw = `<span class="leg-line dashed" style="border-color:${it.color};"></span>`;
+    } else if (it.kind === 'solid') {
+      sw = `<span class="leg-line" style="background:${it.color};"></span>`;
+    } else if (it.kind === 'rect') {
+      sw = `<span class="leg-rect" style="background:${it.color};border:1px solid ${it.border};"></span>`;
+    } else {
+      sw = `<span class="leg-line" style="background:${it.color};"><span class="leg-dot" style="background:${it.color};"></span></span>`;
+    }
+    div.innerHTML = sw + `<span>${it.label}</span>`;
+    div.onclick = () => {
+      if (hidden.has(it.key)) hidden.delete(it.key); else hidden.add(it.key);
+      buildLegend('leftLegend', LEFT_LEGEND);
+      buildLegend('rightLegend', RIGHT_LEGEND);
+      drawChart();
+    };
+    el.appendChild(div);
+  }
+}
+
+function drawChart() {
+  const svg = document.getElementById('chartSvg');
+  const W = 740, H = 360;
+  const pad = { l: 64, r: 66, t: 18, b: 56 };
+  const pw = W - pad.l - pad.r;
+  const ph = H - pad.t - pad.b;
+  const n = CFG.years.length;
+  const colW = pw / n;
+  const xCenter = i => pad.l + (i + 0.5) * colW;
+  const yCost = v => pad.t + ph - (v / CFG.costMax) * ph;
+  const yEr = v => pad.t + ph - (v / CFG.erMax) * ph;
+
+  let out = '';
+
+  // Horizontal gridlines (aligned to costTicks)
+  for (const t of CFG.costTicks) {
+    const y = yCost(t);
+    out += `<line x1="${pad.l}" y1="${y}" x2="${pad.l+pw}" y2="${y}" stroke="#e7e6e6" stroke-width="1"/>`;
+    out += `<text x="${pad.l - 8}" y="${y + 3.5}" text-anchor="end" font-size="10.5" fill="#222222">${t.toFixed(CFG.costMax < 2 ? 2 : 1)}</text>`;
+  }
+
+  // Vertical gridlines
+  for (let i = 0; i <= n; i++) {
+    const x = pad.l + i * colW;
+    out += `<line x1="${x}" y1="${pad.t}" x2="${x}" y2="${pad.t+ph}" stroke="#e7e6e6" stroke-width="1"/>`;
+  }
+
+  // Right Y-axis ticks
+  const erDec = CFG.erMax < 0.03 ? 3 : 2;
+  for (const t of CFG.erTicks) {
+    const y = yEr(t);
+    out += `<text x="${pad.l + pw + 8}" y="${y + 3.5}" text-anchor="start" font-size="10.5" fill="#222222">${t.toFixed(erDec)}</text>`;
+  }
+
+  // Axis titles
+  out += `<text transform="rotate(-90)" x="${-(pad.t + ph/2)}" y="15" text-anchor="middle" font-size="11" font-weight="700" fill="#111111">Billion USD</text>`;
+  out += `<text transform="rotate(-90)" x="${-(pad.t + ph/2)}" y="${W - 10}" text-anchor="middle" font-size="11" font-weight="700" fill="#111111">GtCO2e</text>`;
+
+  // Annual ER Bars
+  if (!hidden.has('annualEr')) {
+    CFG.series.annualEr.forEach((v, i) => {
+      const x = pad.l + i * colW;
+      const y = yEr(v);
+      const bh = (pad.t + ph) - y;
+      out += `<rect x="${x}" y="${y}" width="${colW}" height="${bh}" fill="#bcd6ed" fill-opacity="0.65" stroke="#4471c4" stroke-width="0.7"/>`;
+    });
+  }
+
+  // Target ER dashed line
+  if (!hidden.has('targetEr')) {
+    const y = yEr(CFG.targetEr);
+    out += `<line x1="${pad.l}" y1="${y}" x2="${pad.l+pw}" y2="${y}" stroke="#4471c4" stroke-width="2" stroke-dasharray="7 6"/>`;
+  }
+
+  // Target Cost dashed line
+  if (!hidden.has('targetCost')) {
+    const y = yCost(CFG.targetCost);
+    out += `<line x1="${pad.l}" y1="${y}" x2="${pad.l+pw}" y2="${y}" stroke="#843b0b" stroke-width="2" stroke-dasharray="7 6"/>`;
+  }
+
+  // Sector lines
+  const sectorKeys = [
+    ['ocean', '#9fe9ec'],
+    ['freshWater', '#7ebdd7'],
+    ['barren', '#d0cece'],
+    ['forest', '#90ce9f'],
+    ['agriculture', '#ecdf9e'],
+    ['settlements', '#f07871'],
+    ['transport', '#718383'],
+    ['industry', '#b789ce'],
+    ['energy', '#d2619b'],
+  ];
+
+  for (const [key, color] of sectorKeys) {
+    if (hidden.has(key)) continue;
+    const arr = CFG.series[key];
+    const pts = arr.map((v, i) => `${xCenter(i).toFixed(2)},${yCost(v).toFixed(2)}`).join(' ');
+    out += `<polyline fill="none" stroke="${color}" stroke-width="2" points="${pts}"/>`;
+    arr.forEach((v, i) => {
+      out += `<circle cx="${xCenter(i).toFixed(2)}" cy="${yCost(v).toFixed(2)}" r="2.7" fill="${color}"/>`;
+    });
+  }
+
+  // Annual Cost solid line
+  if (!hidden.has('annualCost')) {
+    const arr = CFG.series.annualCost;
+    const pts = arr.map((v, i) => `${xCenter(i).toFixed(2)},${yCost(v).toFixed(2)}`).join(' ');
+    out += `<polyline fill="none" stroke="#843b0b" stroke-width="2.4" points="${pts}"/>`;
+  }
+
+  // Axes borders
+  out += `<rect x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}" fill="none" stroke="#7e7f7e" stroke-width="1"/>`;
+  out += `<line x1="${pad.l}" y1="${pad.t+ph}" x2="${pad.l+pw}" y2="${pad.t+ph}" stroke="#111111" stroke-width="1.2"/>`;
+
+  // X-axis year labels (rotated 90deg like PDF)
+  CFG.years.forEach((yr, i) => {
+    const x = xCenter(i);
+    const y = pad.t + ph + 10;
+    out += `<text transform="translate(${x},${y}) rotate(90)" text-anchor="start" dominant-baseline="middle" font-size="10" fill="#111111">${yr}</text>`;
+  });
+
+  // Hover indicator line + transparent hit columns
+  out += `<line id="hoverLine" x1="0" y1="${pad.t}" x2="0" y2="${pad.t+ph}" stroke="#111111" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>`;
+  CFG.years.forEach((yr, i) => {
+    const x = pad.l + i * colW;
+    out += `<rect x="${x}" y="${pad.t}" width="${colW}" height="${ph}" fill="transparent" data-idx="${i}" class="hit-col"/>`;
+  });
+
+  svg.innerHTML = out;
+
+  const hoverLine = svg.querySelector('#hoverLine');
+  svg.querySelectorAll('.hit-col').forEach(rect => {
+    rect.addEventListener('mousemove', e => {
+      const i = Number(rect.dataset.idx);
+      const xc = xCenter(i);
+      hoverLine.setAttribute('x1', xc);
+      hoverLine.setAttribute('x2', xc);
+      hoverLine.setAttribute('visibility', 'visible');
+      showTip(e, i);
+    });
+    rect.addEventListener('mouseleave', () => {
+      hoverLine.setAttribute('visibility', 'hidden');
+      hideTip();
+    });
+  });
+}
+
+const tip = document.getElementById('tip');
+function showTip(e, i) {
+  const yr = CFG.years[i];
+  const s = CFG.series;
+  const sectors = [
+    ['Ocean', s.ocean[i], '#9fe9ec'],
+    ['Fresh water', s.freshWater[i], '#7ebdd7'],
+    ['Forest &amp; grass.', s.forest[i], '#90ce9f'],
+    ['Agriculture', s.agriculture[i], '#ecdf9e'],
+    ['Settlements', s.settlements[i], '#f07871'],
+    ['Transport', s.transport[i], '#718383'],
+    ['Industry', s.industry[i], '#b789ce'],
+    ['Energy', s.energy[i], '#d2619b'],
+  ].filter(x => x[1] > 0);
+
+  let html = `<div style="font-weight:700;font-size:12px;margin-bottom:4px;border-bottom:1px solid #444;padding-bottom:3px;">Year ${yr}</div>`;
+  html += `<div class="tip-row"><span><span class="tip-sw" style="background:#843b0b;"></span>Annual cost</span><strong>$${s.annualCost[i].toFixed(4)} B</strong></div>`;
+  html += `<div class="tip-row"><span><span class="tip-sw" style="background:#bcd6ed;"></span>Annual ER</span><strong>${s.annualEr[i].toFixed(4)} GtCO2e</strong></div>`;
+  if (sectors.length) {
+    html += `<div style="margin-top:4px;padding-top:4px;border-top:1px solid #333;">`;
+    for (const [lbl, val, col] of sectors) {
+      html += `<div class="tip-row"><span><span class="tip-sw" style="background:${col};"></span>${lbl}</span><span>$${val.toFixed(4)} B</span></div>`;
+    }
+    html += `</div>`;
+  }
+  tip.innerHTML = html;
+  tip.style.display = 'block';
+  tip.style.left = Math.min(e.clientX + 14, window.innerWidth - 235) + 'px';
+  tip.style.top = Math.max(e.clientY - 20, 10) + 'px';
+}
+function hideTip() { tip.style.display = 'none'; }
+
+buildLegend('leftLegend', LEFT_LEGEND);
+buildLegend('rightLegend', RIGHT_LEGEND);
+drawChart();
+</script>
+</body>
+</html>
