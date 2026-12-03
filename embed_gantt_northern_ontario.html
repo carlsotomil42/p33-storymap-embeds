@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gantt Chart — Northern Ontario (Canada)</title>
+<style>
+
+  @import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap');
+  :root {
+    --font-stack: 'Avenir Next World', 'Avenir Next', 'Avenir', 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-stack);
+    background: #ffffff;
+    color: #111111;
+    padding: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .card {
+    max-width: 1120px;
+    margin: 0 auto;
+    border: 1px solid #d8d9d8;
+    border-radius: 10px;
+    background: #ffffff;
+    padding: 16px 18px 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+  }
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .title-wrap h1 {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #111111;
+  }
+  .title-wrap p {
+    font-size: 12px;
+    color: #555555;
+    margin-top: 2px;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    font-family: var(--font-stack);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid #d0cece;
+    background: #f9efe6;
+    color: #222222;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: #fbe3d5; }
+  .btn.active {
+    background: #111111;
+    color: #ffffff;
+    border-color: #111111;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 780px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .kpi-box {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid #d8d9d8;
+    border-radius: 6px;
+    overflow: hidden;
+    font-size: 11px;
+  }
+  .kpi-label {
+    padding: 6px 8px;
+    background: #ffffff;
+    color: #222222;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    line-height: 1.25;
+  }
+  .kpi-label strong { font-weight: 700; font-size: 11px; }
+  .kpi-label span { font-size: 10px; color: #666666; }
+  .kpi-val {
+    padding: 6px 10px;
+    font-weight: 700;
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 74px;
+    text-align: center;
+  }
+  .bg-gray { background: #e7e6e6; }
+  .bg-peach { background: #fbe3d5; }
+  .bg-blue { background: #ddebf7; }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid #adaaaa;
+    border-radius: 6px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 780px;
+    font-size: 11px;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    background: #ffffff;
+    z-index: 2;
+    border-bottom: 1.5px solid #111111;
+    padding: 5px 2px;
+    font-weight: 700;
+    color: #111111;
+    text-align: center;
+  }
+  thead th.col-id { width: 64px; text-align: center; border-right: 1px solid #adaaaa; }
+  thead th.col-yr { width: 16px; font-size: 9.5px; border-right: 1px solid #e7e6e6; }
+  thead th.col-yr.major { border-right: 1px solid #111111; }
+  thead th.col-desc { text-align: left; padding-left: 10px; border-left: 1px solid #111111; }
+
+  tbody tr { border-bottom: 1px solid #e7e6e6; height: 22px; }
+  tbody tr:hover { background: #f9efe6; }
+  tbody td.cell-id {
+    font-weight: 700;
+    font-size: 10.5px;
+    text-align: center;
+    padding: 2px 6px;
+    color: #111111;
+    border-right: 1px solid #adaaaa;
+    white-space: nowrap;
+  }
+  tbody td.cell-yr {
+    padding: 0;
+    border-right: 1px solid #e7e6e6;
+    position: relative;
+  }
+  tbody td.cell-yr.major {
+    border-right: 1px solid #555555;
+  }
+  tbody td.cell-yr .bar-seg {
+    position: absolute;
+    left: 0; right: 0; top: 3px; bottom: 3px;
+  }
+  tbody td.cell-yr .bar-seg.start { border-top-left-radius: 2px; border-bottom-left-radius: 2px; }
+  tbody td.cell-yr .bar-seg.end { border-top-right-radius: 2px; border-bottom-right-radius: 2px; }
+  tbody td.cell-desc {
+    padding: 2px 10px;
+    color: #111111;
+    border-left: 1px solid #111111;
+    white-space: nowrap;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    font-size: 11px;
+    color: #555555;
+  }
+  .phase-note { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .swatch-pair { display: inline-flex; align-items: center; gap: 5px; }
+  .sw { width: 14px; height: 9px; border-radius: 2px; display: inline-block; }
+  .tooltip {
+    position: fixed;
+    pointer-events: none;
+    background: rgba(17,17,17,0.94);
+    color: #ffffff;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    line-height: 1.4;
+    z-index: 99;
+    display: none;
+    max-width: 300px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top-bar">
+    <div class="title-wrap">
+      <h1>Project Implementation Timeline (2025–2050) — Merged Northern Ontario Portfolio</h1>
+      <p>Northern Ontario (Canada) · GLG Project Portfolio Schedule (15 active interventions of 117 total)</p>
+    </div>
+    <div class="controls">
+      <button class="btn active" id="btnActive" onclick="setMode('active')">Active Projects (15)</button>
+      <button class="btn" id="btnAll" onclick="setMode('all')">All GLG Codes (117)</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-box">
+      <div class="kpi-label"><strong>Study area</strong><span>Designation</span></div>
+      <div class="kpi-val bg-gray" style="font-size:11px;">Northern Ontario (Canada)</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-label"><strong>Area's GDP</strong><span>Billion USD</span></div>
+      <div class="kpi-val bg-gray">26.2000</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-label"><strong>Cost target</strong><span>% of GDP</span></div>
+      <div class="kpi-val bg-gray">6.0%</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-label"><strong>Cost target</strong><span>Billion USD/Year</span></div>
+      <div class="kpi-val bg-peach">1.5720</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-label"><strong>Annual cost</strong><span>Billion USD/Year</span></div>
+      <div class="kpi-val bg-peach">1.5052</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-label"><strong>Cost by sq km</strong><span>USD/sq km/Year</span></div>
+      <div class="kpi-val bg-peach">52.79</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-label"><strong>ER target</strong><span>GtCO2e/year</span></div>
+      <div class="kpi-val bg-blue">0.0214</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-label"><strong>Annual ER</strong><span>GtCO2e/year</span></div>
+      <div class="kpi-val bg-blue">0.0285</div>
+    </div>
+  </div>
+
+  <div class="table-wrap" id="tableWrap">
+    <table>
+      <thead>
+        <tr id="theadRow"></tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="legend">
+    <div class="phase-note">
+      <span class="swatch-pair"><span class="sw" style="background:#557c8d;"></span> Darker tone: Phase 1 (Initial implementation)</span>
+      <span class="swatch-pair"><span class="sw" style="background:#7ebdd7;"></span> Lighter tone: Phase 2 (Sustained operation to 2050)</span>
+    </div>
+    <span>Hover any bar for exact phase years</span>
+  </div>
+</div>
+<div class="tooltip" id="tip"></div>
+
+<script>
+const ROWS = [{"id": "OCN_01", "name": "Enhance sustainable marine area conservation", "catColor": "#9fe9ec", "bars": [{"start": 2026, "end": 2032, "color": "#70a6a9"}, {"start": 2033, "end": 2050, "color": "#9fe9ec"}], "catName": "Ocean"}, {"id": "OCN_02", "name": "Enhance sustainable mangrove conservation", "catColor": "#9fe9ec", "bars": [], "catName": "Ocean"}, {"id": "OCN_03", "name": "Enhance sustainable coral reef conservation", "catColor": "#9fe9ec", "bars": [], "catName": "Ocean"}, {"id": "OCN_04", "name": "Enhance mangrove restoration", "catColor": "#9fe9ec", "bars": [], "catName": "Ocean"}, {"id": "OCN_05", "name": "Enhance coral reef restoration", "catColor": "#9fe9ec", "bars": [], "catName": "Ocean"}, {"id": "OCN_06", "name": "Enhance sustainable fishing", "catColor": "#9fe9ec", "bars": [], "catName": "Ocean"}, {"id": "OCN_07", "name": "Enhance ocean fertilization", "catColor": "#9fe9ec", "bars": [], "catName": "Ocean"}, {"id": "OCN_08", "name": "Enhance repopulating overfished area", "catColor": "#9fe9ec", "bars": [], "catName": "Ocean"}, {"id": "OCN_09", "name": "Enhance sustainable aquaculture management", "catColor": "#9fe9ec", "bars": [], "catName": "Ocean"}, {"id": "OCN_10", "name": "Eliminate shipping pollution", "catColor": "#9fe9ec", "bars": [], "catName": "Ocean"}, {"id": "OCN_11", "name": "Limit bottom trawling", "catColor": "#9fe9ec", "bars": [], "catName": "Ocean"}, {"id": "OCN_12", "name": "Adopt carbon taxation for emissions, benefits for sequestration", "catColor": "#9fe9ec", "bars": [], "catName": "Ocean"}, {"id": "WAT_01", "name": "Enhance sustainable wetland conservation", "catColor": "#7ebdd7", "bars": [{"start": 2035, "end": 2042, "color": "#557c8d"}, {"start": 2043, "end": 2050, "color": "#7ebdd7"}], "catName": "Fresh water"}, {"id": "WAT_02", "name": "Enhance sustainable lake conservation", "catColor": "#7ebdd7", "bars": [{"start": 2035, "end": 2040, "color": "#557c8d"}, {"start": 2041, "end": 2050, "color": "#7ebdd7"}], "catName": "Fresh water"}, {"id": "WAT_03", "name": "Enhance sustainable river conservation", "catColor": "#7ebdd7", "bars": [{"start": 2026, "end": 2035, "color": "#557c8d"}, {"start": 2036, "end": 2050, "color": "#7ebdd7"}], "catName": "Fresh water"}, {"id": "WAT_04", "name": "Enhance aquifer conservation, infiltration and recharge", "catColor": "#7ebdd7", "bars": [], "catName": "Fresh water"}, {"id": "WAT_05", "name": "Enhance wetland restoration", "catColor": "#7ebdd7", "bars": [], "catName": "Fresh water"}, {"id": "WAT_06", "name": "Enhance lake restoration", "catColor": "#7ebdd7", "bars": [], "catName": "Fresh water"}, {"id": "WAT_07", "name": "Enhance river restoration", "catColor": "#7ebdd7", "bars": [], "catName": "Fresh water"}, {"id": "WAT_08", "name": "Enhance sustainable aquifer restoration", "catColor": "#7ebdd7", "bars": [], "catName": "Fresh water"}, {"id": "WAT_09", "name": "Enhance sustainable wastewater treatment and recycling", "catColor": "#7ebdd7", "bars": [], "catName": "Fresh water"}, {"id": "WAT_10", "name": "Enhance sustainable water supply", "catColor": "#7ebdd7", "bars": [], "catName": "Fresh water"}, {"id": "WAT_11", "name": "Adopt carbon taxation for emissions, benefits for sequestration", "catColor": "#7ebdd7", "bars": [], "catName": "Fresh water"}, {"id": "BAR_01", "name": "Enhance conservation of barren regions", "catColor": "#d0cece", "bars": [], "catName": "Barren"}, {"id": "BAR_02", "name": "Enhance sustainable water management", "catColor": "#d0cece", "bars": [], "catName": "Barren"}, {"id": "BAR_03", "name": "Enhance wetlands management", "catColor": "#d0cece", "bars": [], "catName": "Barren"}, {"id": "BAR_04", "name": "Enhance sustainable soil management", "catColor": "#d0cece", "bars": [], "catName": "Barren"}, {"id": "BAR_05", "name": "Afforestation", "catColor": "#d0cece", "bars": [], "catName": "Barren"}, {"id": "BAR_06", "name": "Adopt sustainable agro-forestry management", "catColor": "#d0cece", "bars": [], "catName": "Barren"}, {"id": "BAR_07", "name": "Adopt carbon taxation for emissions, benefits for sequestration", "catColor": "#d0cece", "bars": [], "catName": "Barren"}, {"id": "FOR_01", "name": "Conserve Priority Areas for Species", "catColor": "#90ce9f", "bars": [], "catName": "Forest & grasslands"}, {"id": "FOR_02", "name": "Conserve Rare Species", "catColor": "#90ce9f", "bars": [], "catName": "Forest & grasslands"}, {"id": "FOR_03", "name": "Enhance old-growth forest conservation", "catColor": "#90ce9f", "bars": [{"start": 2027, "end": 2036, "color": "#538b60"}, {"start": 2037, "end": 2050, "color": "#90ce9f"}], "catName": "Forest & grasslands"}, {"id": "FOR_04", "name": "Enhance conservation from deforestation", "catColor": "#90ce9f", "bars": [], "catName": "Forest & grasslands"}, {"id": "FOR_05", "name": "Enhance sustainable forest mangement", "catColor": "#90ce9f", "bars": [], "catName": "Forest & grasslands"}, {"id": "FOR_06", "name": "Enhance sustainable grassland management", "catColor": "#90ce9f", "bars": [], "catName": "Forest & grasslands"}, {"id": "FOR_07", "name": "Enhance forest restoration", "catColor": "#90ce9f", "bars": [], "catName": "Forest & grasslands"}, {"id": "FOR_08", "name": "Enhance grassland restoration", "catColor": "#90ce9f", "bars": [], "catName": "Forest & grasslands"}, {"id": "FOR_09", "name": "Enhance agroforestry", "catColor": "#90ce9f", "bars": [], "catName": "Forest & grasslands"}, {"id": "FOR_10", "name": "Enhance silviculture", "catColor": "#90ce9f", "bars": [], "catName": "Forest & grasslands"}, {"id": "FOR_11", "name": "Enhance silvo-pastoral practices", "catColor": "#90ce9f", "bars": [], "catName": "Forest & grasslands"}, {"id": "FOR_12", "name": "Enhance energy efficiency", "catColor": "#90ce9f", "bars": [], "catName": "Forest & grasslands"}, {"id": "FOR_13", "name": "Enhance fire-prone areas management", "catColor": "#90ce9f", "bars": [{"start": 2026, "end": 2035, "color": "#538b60"}, {"start": 2036, "end": 2050, "color": "#90ce9f"}], "catName": "Forest & grasslands"}, {"id": "FOR_14", "name": "Adopt carbon taxation for emissions, benefits for sequestration", "catColor": "#90ce9f", "bars": [], "catName": "Forest & grasslands"}, {"id": "FOR_15", "name": "Adopt carbon offsets", "catColor": "#90ce9f", "bars": [], "catName": "Forest & grasslands"}, {"id": "AGR_01", "name": "Enhance conservation of productive soils", "catColor": "#ecdf9e", "bars": [{"start": 2030, "end": 2039, "color": "#b4aa78"}, {"start": 2040, "end": 2050, "color": "#ecdf9e"}], "catName": "Agriculture"}, {"id": "AGR_02", "name": "Enhance afforestation", "catColor": "#ecdf9e", "bars": [], "catName": "Agriculture"}, {"id": "AGR_03", "name": "Enhance sustainable crops emissions management", "catColor": "#ecdf9e", "bars": [], "catName": "Agriculture"}, {"id": "AGR_04", "name": "Enhance sustainable pasture emissions management", "catColor": "#ecdf9e", "bars": [], "catName": "Agriculture"}, {"id": "AGR_05", "name": "Enhance sustainable rice fields emissions management", "catColor": "#ecdf9e", "bars": [], "catName": "Agriculture"}, {"id": "AGR_06", "name": "Enhance sustainable manure emissions management", "catColor": "#ecdf9e", "bars": [], "catName": "Agriculture"}, {"id": "AGR_07", "name": "Reduce enteric fermentation", "catColor": "#ecdf9e", "bars": [], "catName": "Agriculture"}, {"id": "AGR_08", "name": "Reduce use of synthetic fertilizers", "catColor": "#ecdf9e", "bars": [], "catName": "Agriculture"}, {"id": "AGR_09", "name": "Enhance sustainable water management", "catColor": "#ecdf9e", "bars": [], "catName": "Agriculture"}, {"id": "AGR_10", "name": "Enhance sustainable waste management", "catColor": "#ecdf9e", "bars": [], "catName": "Agriculture"}, {"id": "AGR_11", "name": "Enhance energy efficiency", "catColor": "#ecdf9e", "bars": [], "catName": "Agriculture"}, {"id": "AGR_12", "name": "Adopt carbon taxation for emissions, benefits for sequestration", "catColor": "#ecdf9e", "bars": [], "catName": "Agriculture"}, {"id": "STL_01", "name": "Enhance green infrastructure", "catColor": "#f07871", "bars": [], "catName": "Settlements"}, {"id": "STL_02", "name": "Enhance sustainable water supply", "catColor": "#f07871", "bars": [], "catName": "Settlements"}, {"id": "STL_03", "name": "Enhance renewable energy grids and storage", "catColor": "#f07871", "bars": [{"start": 2030, "end": 2039, "color": "#c74a57"}, {"start": 2040, "end": 2050, "color": "#f07871"}], "catName": "Settlements"}, {"id": "STL_04", "name": "Enhance energy systems electrification", "catColor": "#f07871", "bars": [{"start": 2030, "end": 2039, "color": "#c74a57"}, {"start": 2040, "end": 2050, "color": "#f07871"}], "catName": "Settlements"}, {"id": "STL_05", "name": "Enhance building energy retrofitting", "catColor": "#f07871", "bars": [{"start": 2030, "end": 2039, "color": "#c74a57"}, {"start": 2040, "end": 2050, "color": "#f07871"}], "catName": "Settlements"}, {"id": "STL_06", "name": "Enhance sustainable wastewater treatment and recycling", "catColor": "#f07871", "bars": [], "catName": "Settlements"}, {"id": "STL_07", "name": "Enhance sustainable solid waste management", "catColor": "#f07871", "bars": [], "catName": "Settlements"}, {"id": "STL_08", "name": "Reduce fluorinated gasses emission", "catColor": "#f07871", "bars": [], "catName": "Settlements"}, {"id": "STL_09", "name": "Enhance compact mixed land use", "catColor": "#f07871", "bars": [], "catName": "Settlements"}, {"id": "STL_10", "name": "Adopt appliances performance standards", "catColor": "#f07871", "bars": [], "catName": "Settlements"}, {"id": "STL_11", "name": "Adopt removal of energy efficiency subsidies", "catColor": "#f07871", "bars": [], "catName": "Settlements"}, {"id": "STL_12", "name": "Adopt building energy use and and emissions certification", "catColor": "#f07871", "bars": [], "catName": "Settlements"}, {"id": "STL_13", "name": "Adopt carbon taxation for emissions, benefits for sequestration", "catColor": "#f07871", "bars": [], "catName": "Settlements"}, {"id": "TRN_01", "name": "Enhance public transport", "catColor": "#718383", "bars": [], "catName": "Transport"}, {"id": "TRN_02", "name": "Enhance multi-modal transport", "catColor": "#718383", "bars": [], "catName": "Transport"}, {"id": "TRN_03", "name": "Enhance rail transport", "catColor": "#718383", "bars": [{"start": 2030, "end": 2039, "color": "#5e5454"}, {"start": 2040, "end": 2050, "color": "#718383"}], "catName": "Transport"}, {"id": "TRN_04", "name": "Enhance EV charging network distribution", "catColor": "#718383", "bars": [], "catName": "Transport"}, {"id": "TRN_05", "name": "Enhance sustainable maritime transport", "catColor": "#718383", "bars": [], "catName": "Transport"}, {"id": "TRN_06", "name": "Reduce inland shipping emissions and pollution", "catColor": "#718383", "bars": [], "catName": "Transport"}, {"id": "TRN_07", "name": "Reduce aviation emissions and pollution", "catColor": "#718383", "bars": [], "catName": "Transport"}, {"id": "TRN_08", "name": "Adopt public transportation subsidies", "catColor": "#718383", "bars": [], "catName": "Transport"}, {"id": "TRN_09", "name": "Adopt fossil fuel vehicles removal strategy", "catColor": "#718383", "bars": [], "catName": "Transport"}, {"id": "TRN_10", "name": "Adopt vehicles energy performance standards", "catColor": "#718383", "bars": [], "catName": "Transport"}, {"id": "TRN_11", "name": "Adopt carbon taxation for emissions, benefits for sequestration", "catColor": "#718383", "bars": [], "catName": "Transport"}, {"id": "IND_01", "name": "Enhance glass/lime/electronics industry energy efficiency and ER", "catColor": "#b789ce", "bars": [], "catName": "Industry"}, {"id": "IND_02", "name": "Enhance steel industry energy efficiency and ER", "catColor": "#b789ce", "bars": [], "catName": "Industry"}, {"id": "IND_03", "name": "Enhance cement industry energy efficiency and ER", "catColor": "#b789ce", "bars": [], "catName": "Industry"}, {"id": "IND_04", "name": "Enhance cloud computing energy efficiency and ER", "catColor": "#b789ce", "bars": [], "catName": "Industry"}, {"id": "IND_05", "name": "Enhance oil industry energy efficiency and ER", "catColor": "#b789ce", "bars": [], "catName": "Industry"}, {"id": "IND_06", "name": "Enhance chemicals industry energy efficiency and ER", "catColor": "#b789ce", "bars": [], "catName": "Industry"}, {"id": "IND_07", "name": "Enhance petrochemicals industry energy efficiency and ER", "catColor": "#b789ce", "bars": [], "catName": "Industry"}, {"id": "IND_08", "name": "Enhance aluminum industry energy efficiency and ER", "catColor": "#b789ce", "bars": [], "catName": "Industry"}, {"id": "IND_09", "name": "Enhance paper industry energy efficiency and ER", "catColor": "#b789ce", "bars": [], "catName": "Industry"}, {"id": "IND_10", "name": "Enhance mining industries energy efficiency and ER", "catColor": "#b789ce", "bars": [{"start": 2030, "end": 2039, "color": "#745682"}, {"start": 2040, "end": 2050, "color": "#b789ce"}], "catName": "Industry"}, {"id": "IND_11", "name": "Enhance sustainable water management", "catColor": "#b789ce", "bars": [], "catName": "Industry"}, {"id": "IND_12", "name": "Enhance sustainable waste management", "catColor": "#b789ce", "bars": [], "catName": "Industry"}, {"id": "IND_13", "name": "Enhance water desalination", "catColor": "#b789ce", "bars": [], "catName": "Industry"}, {"id": "IND_14", "name": "Remove pricing subsidies for heavy energy use", "catColor": "#b789ce", "bars": [], "catName": "Industry"}, {"id": "IND_15", "name": "Adopt performance standards for electric motors", "catColor": "#b789ce", "bars": [], "catName": "Industry"}, {"id": "IND_16", "name": "Adopt carbon taxation for emissions, benefits for sequestration", "catColor": "#b789ce", "bars": [], "catName": "Industry"}, {"id": "ENE_01", "name": "Enhance solar photovoltaic energy production", "catColor": "#d2619b", "bars": [{"start": 2030, "end": 2039, "color": "#96466e"}, {"start": 2040, "end": 2050, "color": "#d2619b"}], "catName": "Energy"}, {"id": "ENE_02", "name": "Enhance off-shore wind energy production", "catColor": "#d2619b", "bars": [], "catName": "Energy"}, {"id": "ENE_03", "name": "Enhance on-shore wind energy production", "catColor": "#d2619b", "bars": [{"start": 2035, "end": 2050, "color": "#d2619b"}], "catName": "Energy"}, {"id": "ENE_04", "name": "Enhance geothermal energy production", "catColor": "#d2619b", "bars": [], "catName": "Energy"}, {"id": "ENE_05", "name": "Enhance hydro energy production", "catColor": "#d2619b", "bars": [], "catName": "Energy"}, {"id": "ENE_06", "name": "Enhance ocean wave energy production", "catColor": "#d2619b", "bars": [], "catName": "Energy"}, {"id": "ENE_07", "name": "Enhance tidal energy production", "catColor": "#d2619b", "bars": [], "catName": "Energy"}, {"id": "ENE_08", "name": "Enhance nuclear energy production", "catColor": "#d2619b", "bars": [], "catName": "Energy"}, {"id": "ENE_09", "name": "Enhance thermal gradient energy production", "catColor": "#d2619b", "bars": [], "catName": "Energy"}, {"id": "ENE_10", "name": "Enhance waste to energy production", "catColor": "#d2619b", "bars": [], "catName": "Energy"}, {"id": "ENE_11", "name": "Enhance green hydrogen production", "catColor": "#d2619b", "bars": [], "catName": "Energy"}, {"id": "ENE_12", "name": "Phase out fossil fuel production", "catColor": "#d2619b", "bars": [], "catName": "Energy"}, {"id": "ENE_13", "name": "Phase out fossil fuel power plants", "catColor": "#d2619b", "bars": [], "catName": "Energy"}, {"id": "ENE_14", "name": "Retrofit fossil fuel to renewable power plants", "catColor": "#d2619b", "bars": [], "catName": "Energy"}, {"id": "ENE_15", "name": "Enhance renewable energy distribution", "catColor": "#d2619b", "bars": [{"start": 2026, "end": 2035, "color": "#96466e"}, {"start": 2036, "end": 2050, "color": "#d2619b"}], "catName": "Energy"}, {"id": "ENE_16", "name": "Enhance energy efficiency", "catColor": "#d2619b", "bars": [], "catName": "Energy"}, {"id": "ENE_17", "name": "Enhance sustainable water management", "catColor": "#d2619b", "bars": [], "catName": "Energy"}, {"id": "ENE_18", "name": "Enhance sustainable waste management", "catColor": "#d2619b", "bars": [], "catName": "Energy"}, {"id": "ENE_19", "name": "Eliminate fossil fuel subsidy programs", "catColor": "#d2619b", "bars": [], "catName": "Energy"}, {"id": "ENE_20", "name": "Adopt carbon taxation for emissions, benefits for sequestration", "catColor": "#d2619b", "bars": [], "catName": "Energy"}];
+const YEARS = Array.from({length: 26}, (_, i) => 2025 + i);
+const MAJOR = new Set([2025, 2030, 2035, 2040, 2045, 2050]);
+let mode = new URLSearchParams(location.search).get('view') === 'all' ? 'all' : 'active';
+
+function buildHeader() {
+  const tr = document.getElementById('theadRow');
+  tr.innerHTML = '<th class="col-id">Code</th>' +
+    YEARS.map(y => {
+      const lbl = MAJOR.has(y) ? String(y).slice(2) : '';
+      return `<th class="col-yr ${MAJOR.has(y) ? 'major' : ''}" title="${y}">${lbl}</th>`;
+    }).join('') +
+    '<th class="col-desc">Project Intervention</th>';
+}
+
+function render() {
+  document.getElementById('btnActive').classList.toggle('active', mode === 'active');
+  document.getElementById('btnAll').classList.toggle('active', mode === 'all');
+  const wrap = document.getElementById('tableWrap');
+  wrap.style.maxHeight = mode === 'all' ? '560px' : 'none';
+  wrap.style.overflowY = mode === 'all' ? 'auto' : 'visible';
+
+  const list = mode === 'active' ? ROWS.filter(r => r.bars.length > 0) : ROWS;
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+
+  for (const r of list) {
+    const tr = document.createElement('tr');
+    const tdId = document.createElement('td');
+    tdId.className = 'cell-id';
+    tdId.style.background = r.catColor;
+    tdId.textContent = r.id;
+    tr.appendChild(tdId);
+
+    for (const y of YEARS) {
+      const td = document.createElement('td');
+      td.className = 'cell-yr' + (MAJOR.has(y) ? ' major' : '');
+      const bar = r.bars.find(b => y >= b.start && y <= b.end);
+      if (bar) {
+        const seg = document.createElement('div');
+        seg.className = 'bar-seg' + (y === bar.start ? ' start' : '') + (y === bar.end ? ' end' : '');
+        seg.style.background = bar.color;
+        td.appendChild(seg);
+        td.addEventListener('mousemove', e => showTip(e, r, bar, y));
+        td.addEventListener('mouseleave', hideTip);
+      }
+      tr.appendChild(td);
+    }
+
+    const tdDesc = document.createElement('td');
+    tdDesc.className = 'cell-desc';
+    tdDesc.textContent = r.name;
+    tr.appendChild(tdDesc);
+    tbody.appendChild(tr);
+  }
+}
+
+const tip = document.getElementById('tip');
+function showTip(e, r, bar, yr) {
+  const phaseSummary = r.bars.map((b, i) => `Phase ${i+1}: ${b.start}–${b.end}`).join(' · ');
+  tip.innerHTML = `<strong>${r.id}</strong> (${r.catName})<br>${r.name}<br><span style="color:#fbe3d5">${phaseSummary}</span><br><span style="color:#bcd6ed">Year: ${yr}</span>`;
+  tip.style.display = 'block';
+  tip.style.left = Math.min(e.clientX + 12, window.innerWidth - 315) + 'px';
+  tip.style.top = (e.clientY + 14) + 'px';
+}
+function hideTip() { tip.style.display = 'none'; }
+function setMode(m) { mode = m; render(); }
+
+buildHeader();
+render();
+</script>
+</body>
+</html>

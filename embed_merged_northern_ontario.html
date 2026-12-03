@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Northern Ontario — Merged Gantt &amp; Cost Graph</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Avenir Next World', 'Avenir Next', 'Avenir', system-ui, sans-serif;
+    background: #ffffff;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  iframe {
+    width: 100%;
+    border: 0;
+    display: block;
+  }
+</style>
+</head>
+<body>
+  <iframe id="ganttFrame" src="./embed_gantt_northern_ontario.html" title="Gantt Chart — Northern Ontario" style="height:640px;"></iframe>
+  <iframe id="costFrame" src="./embed_cost_graph_northern_ontario.html" title="Cost &amp; Emissions Reduction Graph — Northern Ontario" style="height:560px;"></iframe>
+  <script>
+    function resizeFrame(f) {
+      try {
+        const h = f.contentWindow.document.documentElement.scrollHeight;
+        if (h > 200) f.style.height = (h + 12) + 'px';
+      } catch (e) {}
+    }
+    const gf = document.getElementById('ganttFrame');
+    const cf = document.getElementById('costFrame');
+    gf.onload = () => {
+      resizeFrame(gf);
+      new ResizeObserver(() => resizeFrame(gf)).observe(gf.contentWindow.document.body);
+    };
+    cf.onload = () => {
+      resizeFrame(cf);
+      new ResizeObserver(() => resizeFrame(cf)).observe(cf.contentWindow.document.body);
+    };
+  </script>
+</body>
+</html>
