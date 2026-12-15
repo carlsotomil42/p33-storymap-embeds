@@ -25,3 +25,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000}
 .quote p{margin:0}.quote .by{margin-top:3cqh;text-align:right;text-transform:none;font-family:var(--body);font-weight:300;font-size:calc(1.3cqw*var(--k));padding-right:5cqw}
 .ask{position:absolute;z-index:2;left:50%;top:41%;transform:translateX(-50%);width:72cqw;text-align:center;font-family:var(--body);font-weight:300;font-size:calc(2.2cqw*var(--k));line-height:1.35}
 .ask b{font-weight:800}
+/* Credit line under the caption. Fill the <div class="credit"> in each page when the credits document is ingested; it stays hidden while empty. */
+.credit{position:absolute;z-index:2;left:6.25cqw;bottom:3.2cqh;max-width:80cqw;font-family:var(--body);font-weight:300;font-size:calc(.95cqw*var(--k));opacity:.9;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.credit:empty{display:none}
+.divider-title{position:absolute;z-index:2;left:8cqw;right:8cqw;top:50%;transform:translateY(-50%);margin:0;text-align:center;font-family:var(--head);text-transform:uppercase;font-weight:700;font-size:calc(6.4cqw*var(--k));line-height:1.1}
