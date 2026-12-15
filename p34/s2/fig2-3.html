@@ -11,8 +11,11 @@ body{display:grid;place-items:center}
 .stage p.b{left:calc(var(--u)*120);top:calc(var(--u)*318);width:calc(var(--u)*700);font-family:var(--body);font-weight:300;font-size:calc(var(--u)*37);line-height:calc(var(--u)*46.7)}
 .cap{right:calc(var(--u)*120);top:calc(var(--u)*1356);font-family:var(--body);font-weight:400;font-size:calc(var(--u)*27);text-align:right}
 .cr{right:calc(var(--u)*120);top:calc(var(--u)*1398);font-family:var(--body);font-weight:300;font-size:calc(var(--u)*19);text-align:right;color:#555}
+.bgfill{position:fixed;left:0;top:0;width:100vw;height:100vh;object-fit:cover;filter:blur(36px);transform:scale(1.15);z-index:0}
+.stage{z-index:1}
+.stage img{-webkit-mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent)}
 </style></head>
-<body><main class="stage" aria-label="Where is Northern Ontario?">
+<body><img class="bgfill" src="assets/img/fig2-3.jpg" alt="" aria-hidden="true"><main class="stage" aria-label="Where is Northern Ontario?">
 <img src="assets/img/fig2-3.jpg" alt="Locator map of North America in light grey. Northern Ontario is shaded dark rust-red in central Canada, south and west of Hudson Bay. Hudson Bay, James Bay and the Great Lakes are shaded light peach. A legend at lower left lists Northern Ontario and Highlighted waterbodies.">
 <h1>Where is<br>Northern Ontario?</h1>
 <p class="b">Northern Ontario is found in<br>Central Canada, bordered by<br>the Great Lakes to the south,<br>Hudson Bay and James Bay to the<br>north, Manitoba to the west and<br>Quebec to the east. Its geographic<br>landscape includes the Canadian<br>Shield, which covers much of<br>the region, and the Hudson Bay<br>Lowlands in the north.</p>
