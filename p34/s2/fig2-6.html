@@ -12,7 +12,7 @@ body{display:grid;place-items:center}
 .cap{right:calc(var(--u)*120);top:calc(var(--u)*1356);font-family:var(--body);font-weight:400;font-size:calc(var(--u)*27);text-align:right}
 .cr{right:calc(var(--u)*120);top:calc(var(--u)*1398);font-family:var(--body);font-weight:300;font-size:calc(var(--u)*19);text-align:right;color:#555}
 .stage{z-index:1}
-.stage img{-webkit-mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent)}
+@media (min-aspect-ratio:135/100){.stage img{-webkit-mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent)}}
 </style></head>
 <body><main class="stage" aria-label="Continental Watersheds">
 <img src="assets/img/fig2-6.jpg" alt="Map of North America in blue tones showing continental watersheds. Ontario is outlined and shaded, with its Great Lakes–St. Lawrence, Nelson River and Southwestern Hudson Bay primary watersheds in different blues. Dashed arrows show water flowing southeast to the Atlantic Ocean and northwest toward Hudson Bay. A legend at lower left lists the primary, secondary and continental watersheds.">
