@@ -1,0 +1,27 @@
+/* Shifting North: photo-slide embeds. Fonts: Barlow Semi Condensed + Nunito Sans (SIL OFL 1.1, Google Fonts).
+   Nunito Sans stands in for Avenir; the StoryMap itself uses Avenir Next World. */
+@font-face{font-family:"Barlow Semi Condensed";font-weight:500;src:url(fonts/BarlowSemiCondensed-500.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:600;src:url(fonts/BarlowSemiCondensed-600.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;src:url(fonts/BarlowSemiCondensed-700.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Nunito Sans";font-weight:300;src:url(fonts/NunitoSans-300.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Nunito Sans";font-weight:400;src:url(fonts/NunitoSans-400.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Nunito Sans";font-weight:800;src:url(fonts/NunitoSans-800.ttf) format("truetype");font-display:swap}
+:root{--head:"Barlow Semi Condensed","Arial Narrow",sans-serif;--body:"Avenir Next World","Avenir Next",Avenir,"Nunito Sans",sans-serif;--shade:.30;--pos:center}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#000}
+/* 1920 x 1440 design grid: 1cqw = 19.2px at the PDF size; --k enlarges text in small frames */
+.slide{position:relative;width:100vw;height:100vh;container-type:size;color:#fff;--k:1}
+@container (max-width:900px){.slide{--k:1.8}}
+@container (max-width:520px){.slide{--k:2.6}}
+.slide>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos)}
+.slide::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,var(--shade));z-index:1}
+.txt{position:absolute;z-index:2;right:6.25cqw;top:9.5cqh;max-width:88cqw;text-align:right;font-family:var(--head);text-transform:uppercase;font-weight:600;line-height:1.08}
+.txt p{margin:0 0 calc(2.2cqh*var(--k))}
+.t1{font-size:calc(3.7cqw*var(--k));font-weight:600}
+.t2{font-size:calc(1.9cqw*var(--k));font-weight:600}
+.big{font-size:1.9em;font-weight:700;line-height:.9}
+.cap{position:absolute;z-index:2;left:6.25cqw;bottom:6cqh;font-family:var(--body);font-weight:400;font-size:calc(1.15cqw*var(--k));text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.quote{position:absolute;z-index:2;left:7cqw;right:7cqw;top:50%;transform:translateY(-52%);text-align:center;font-family:var(--head);text-transform:uppercase;font-weight:600;font-size:calc(2.75cqw*var(--k));line-height:1.18}
+.quote p{margin:0}.quote .by{margin-top:3cqh;text-align:right;text-transform:none;font-family:var(--body);font-weight:300;font-size:calc(1.3cqw*var(--k));padding-right:5cqw}
+.ask{position:absolute;z-index:2;left:50%;top:41%;transform:translateX(-50%);width:72cqw;text-align:center;font-family:var(--body);font-weight:300;font-size:calc(2.2cqw*var(--k));line-height:1.35}
+.ask b{font-weight:800}
