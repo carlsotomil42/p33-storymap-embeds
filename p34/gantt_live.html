@@ -199,6 +199,26 @@
     max-width: 300px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.2);
   }
+
+  /* large type, no frames */
+  body{padding:6px 10px}
+  .card{max-width:1500px;border:0;border-radius:0;box-shadow:none;padding:0}
+  .table-wrap{border:0;border-radius:0}
+  .title-wrap h1{font-size:23px} .title-wrap p{font-size:17px}
+  .btn{font-size:15.5px;padding:7px 13px}
+  .kpi-grid{gap:6px;margin-bottom:12px}
+  .kpi-box{border:0;font-size:15px}
+  .kpi-label{padding:5px 8px 5px 0} .kpi-label strong{font-size:15.5px} .kpi-label span{font-size:13.5px}
+  .kpi-val{font-size:19px;border-radius:4px;min-width:92px}
+  .kpi-val[style]{font-size:14.5px !important}
+  table{font-size:15.5px;min-width:900px}
+  thead th.col-id{width:82px;border-right:0} thead th.col-yr{font-size:14px;width:17px}
+  tbody tr{height:30px}
+  tbody td.cell-id{font-size:15px;border-right:0}
+  tbody td.cell-yr .bar-seg{top:4px;bottom:4px}
+  tbody td.cell-desc{font-size:15px}
+  .legend{font-size:14.5px} .sw{width:18px;height:12px}
+  .tooltip{font-size:15px;max-width:380px}
 </style>
 </head>
 <body>
@@ -255,7 +275,7 @@ function render() {
   document.getElementById('btnActive').classList.toggle('active', mode === 'active');
   document.getElementById('btnAll').classList.toggle('active', mode === 'all');
   const wrap = document.getElementById('tableWrap');
-  wrap.style.maxHeight = mode === 'all' ? '560px' : 'none';
+  wrap.style.maxHeight = mode === 'all' ? '70vh' : 'none';
   wrap.style.overflowY = mode === 'all' ? 'auto' : 'visible';
 
   const list = mode === 'active' ? ROWS.filter(r => r.bars.length > 0) : ROWS;
@@ -298,7 +318,7 @@ function showTip(e, r, bar, yr) {
   const phaseSummary = r.bars.map((b, i) => `${b.color===r.catColor?'Fully implemented':'Initial implementation'}: ${b.start}–${b.end}`).join(' · ');
   tip.innerHTML = `<strong>${r.id}</strong> (${r.catName})<br>${r.name}<br><span style="color:#fbe3d5">${phaseSummary}</span><br><span style="color:#bcd6ed">Year: ${yr}</span>`;
   tip.style.display = 'block';
-  tip.style.left = Math.min(e.clientX + 12, window.innerWidth - 315) + 'px';
+  tip.style.left = Math.min(e.clientX + 12, window.innerWidth - 395) + 'px';
   tip.style.top = (e.clientY + 14) + 'px';
 }
 function hideTip() { tip.style.display = 'none'; }
@@ -306,6 +326,8 @@ function setMode(m) { mode = m; render(); }
 
 buildHeader();
 render();
+function fit(){const c=document.querySelector('.card');document.body.style.zoom=1;const k=Math.min((innerWidth-20)/Math.max(c.scrollWidth,1120),(innerHeight-12)/(mode==='all'?900:c.offsetHeight));document.body.style.zoom=Math.max(.6,Math.min(k,1.6));}
+addEventListener('resize',fit);addEventListener('load',fit);document.fonts&&document.fonts.ready.then(fit);
 </script>
 </body>
 </html>
